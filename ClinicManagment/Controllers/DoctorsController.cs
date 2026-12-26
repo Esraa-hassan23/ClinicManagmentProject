@@ -5,10 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagment.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    [ProducesResponseType(typeof(ProblemDetails),StatusCodes.Status500InternalServerError)]
-    public class DoctorsController : ControllerBase
+    
+    public class DoctorsController : ApiBaseController
     {
         private readonly IDoctorService _doctorService;
 

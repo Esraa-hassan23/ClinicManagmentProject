@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
+using ClinicManagment.DTOs.Appointment;
 using ClinicManagment.DTOs.Clinic;
 using ClinicManagment.DTOs.Doctor;
 using ClinicManagment.DTOs.Patient;
 using ClinicManagment.Entities;
+using ClinicManagment.Entities.Enums;
 
 namespace ClinicManagment.Profiles
 {
@@ -13,6 +15,7 @@ namespace ClinicManagment.Profiles
             ClinicMapping();
             PatientMapping();
             DoctorMapping();
+            AppointmentMapping();
         }
 
         private void ClinicMapping()
@@ -37,6 +40,23 @@ namespace ClinicManagment.Profiles
             CreateMap<DoctorDTO, Doctor>();
             CreateMap<CreateDoctorDTO, Doctor>();
             CreateMap<UpdateDoctorDTO, Doctor>();
+        }
+
+        private void AppointmentMapping()
+        {
+            CreateMap<Appointment, AppointmentDTO>().
+                ForMember(dest => dest.DoctorName,
+                opt => opt.MapFrom(src => src.Doctor.FullName)).
+                 ForMember(dest => dest.ClinicName,
+                opt => opt.MapFrom(src => src.Doctor.Clinic.Name)).
+                 ForMember(dest => dest.PatientName,
+                opt => opt.MapFrom(src => src.Patient.FullName));
+
+            CreateMap<CreateAppointmentDTO, Appointment>().
+                ForMember(dest => dest.EndTime, 
+                opt => opt.MapFrom(src => src.StartTime.AddMinutes(src.DurationMinutes)));
+
+
         }
     }
 }

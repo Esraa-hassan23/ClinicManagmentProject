@@ -36,7 +36,7 @@ namespace ClinicManagment.Services.Classes
             var patient = await _patientRepository.GetDetailsByIdAsync(id, ct);
             if (patient is null) return false;
 
-            if(await _patientRepository.AnyAsync(p=>p.Phone == patient.Phone && p.Id != patient.Id,ct))
+            if(await _patientRepository.AnyAsync(p=>p.Phone == dto.Phone && p.Id != patient.Id,ct))
                 throw new ConflictException($"this Phone Number{dto.Phone} is already Exists");
 
             _mapper.Map(dto, patient);

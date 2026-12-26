@@ -1,4 +1,5 @@
 
+using System.Reflection;
 using ClinicManagment.Context;
 using ClinicManagment.Exceptions;
 using ClinicManagment.Profiles;
@@ -6,6 +7,7 @@ using ClinicManagment.Repositories.Classes;
 using ClinicManagment.Repositories.Interfaces;
 using ClinicManagment.Services.Classes;
 using ClinicManagment.Services.Interfaces;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicManagment
@@ -39,11 +41,15 @@ namespace ClinicManagment
 
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
+            builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
             builder.Services.AddScoped<IClinicService, ClinicService>();
             builder.Services.AddScoped<IPatientService, PatientService>();
             builder.Services.AddScoped<IDoctorService, DoctorService>();
+            builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>().AddProblemDetails();
+
+            builder.Services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
 
             
             var app = builder.Build();

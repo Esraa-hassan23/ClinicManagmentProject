@@ -6,10 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagment.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    [ProducesResponseType(typeof(ProblemDetails),StatusCodes.Status500InternalServerError)]
-    public class ClinicsController : ControllerBase
+  
+    public class ClinicsController : ApiBaseController
     {
         public IClinicService _ClinicService { get; }
 
@@ -60,6 +58,8 @@ namespace ClinicManagment.Controllers
         [HttpDelete("{id:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+
         public async Task<IActionResult> Delete(int id, CancellationToken ct = default!)
             => await _ClinicService.DeleteClinicAsync(id, ct) ? NoContent(): NotFound();
 

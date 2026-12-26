@@ -14,6 +14,8 @@ namespace ClinicManagment.Repositories.Classes
            
         }
 
+
+
         public async Task<string?> GetClinicName(int clinicId, CancellationToken ct = default)
         {
 
@@ -23,6 +25,11 @@ namespace ClinicManagment.Repositories.Classes
         .FirstOrDefaultAsync(ct);
             
             return clinic is null ? null : clinic;
+        }
+
+        public async Task<Doctor?> GetDoctorWithClinicAsync(int id, CancellationToken ct = default)
+        {
+           return await _set.Include(d => d.Clinic).FirstOrDefaultAsync(d=>d.Id == id ,ct);
         }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using System.Reflection;
 using ClinicManagment.Entities;
+using ClinicManagment.Entities.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicManagment.Context
@@ -20,6 +21,7 @@ namespace ClinicManagment.Context
         public DbSet<Clinic> Clinics { get; set; }
         public DbSet<Patient> Patients { get; set; }
         public DbSet<Doctor> Doctors { get; set; }
+        public DbSet<Appointment> Appointments { get; set; }
 
     }
 }

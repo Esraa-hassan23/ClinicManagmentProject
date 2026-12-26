@@ -1,20 +1,25 @@
 ﻿using ClinicManagment.DTOs.Patient;
 using ClinicManagment.Services.Interfaces;
+using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagment.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-    public class PatientsController : ControllerBase
+   
+    public class PatientsController : ApiBaseController
     {
         private readonly IPatientService _patientService;
+        private readonly IValidator<CreatePatientDTO> _createPatientDtoValidator;
+        private readonly IValidator<UpdatePatientDTO> _updatePatientDtoValidator;
 
-        public PatientsController(IPatientService patientService)
+        public PatientsController(IPatientService patientService,
+            IValidator<CreatePatientDTO> CreatePatientDtoValidator,
+            IValidator<UpdatePatientDTO> UpdatePatientDtoValidator)
         {
             _patientService = patientService;
+            _createPatientDtoValidator = CreatePatientDtoValidator;
+            _updatePatientDtoValidator = UpdatePatientDtoValidator;
         }
         [HttpGet]
         [ProducesResponseType(StatusCodes.Status200OK)]
@@ -39,6 +44,10 @@ namespace ClinicManagment.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<ActionResult<PatientDTO>> Create(CreatePatientDTO dto, CancellationToken ct = default!)
         {
+            var result = await _createPatientDtoValidator.ValidateAsync(dto, ct);
+            if (!result.IsValid)
+                return ValidationProblem(ToModelDictionary(result));
+
             var patient = await _patientService.CreateAsync(dto, ct);
             return CreatedAtAction(nameof(GetById), new { id = patient.Id }, patient);
 
@@ -51,6 +60,11 @@ namespace ClinicManagment.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         public async Task<IActionResult> Update(int id , UpdatePatientDTO dto ,CancellationToken ct= default!)
         {
+
+            var validationResult = await _updatePatientDtoValidator.ValidateAsync(dto, ct);
+            if(!validationResult.IsValid)
+                return ValidationProblem(ToModelDictionary(validationResult));
+
             var result = await _patientService.UpdateAsync(id, dto, ct);
 
             return result ? NoContent() : NotFound();

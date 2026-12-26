@@ -9,12 +9,16 @@ namespace ClinicManagment.Services.Classes
 {
     public class ClinicService : IClinicService
     {
+        private readonly IGenericRepository<Doctor> _doctorRepo;
+
         public IGenericRepository<Clinic> _ClinicRepository { get; }
         public IMapper _Mapper { get; }
-        public ClinicService(IGenericRepository<Clinic> clinicRepository, IMapper mapper)
+        public ClinicService(IGenericRepository<Clinic> clinicRepository, IMapper mapper,
+            IGenericRepository<Doctor> doctorRepo)
         {
             _ClinicRepository = clinicRepository;
             _Mapper = mapper;
+            _doctorRepo = doctorRepo;
         }
 
         public async Task<IEnumerable<ClinicDTO>> GetAllClinicsAsync(CancellationToken ct = default)
@@ -64,6 +68,14 @@ namespace ClinicManagment.Services.Classes
             var clinic = await _ClinicRepository.GetDetailsByIdAsync(id, ct);
 
             if (clinic is null) return false;
+
+            var isDoctorsExist = await _doctorRepo.AnyAsync(d => d.ClinicId == clinic.Id);
+            if (isDoctorsExist)
+            {
+                throw new ConflictException("You can't delete clinic that still have doctors worked on");
+
+            }
+
 
             var result = await _ClinicRepository.DeleteAsync(clinic, ct) > 0;
             return result;

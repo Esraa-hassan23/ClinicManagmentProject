@@ -12,15 +12,23 @@ namespace ClinicManagment.Services.Classes
     {
         private readonly IDoctorRepository _doctorRepository;
         private readonly IMapper _mapper;
+        private readonly IGenericRepository<Clinic> _clinicRepo;
 
-        public DoctorService(IDoctorRepository doctorRepository,IMapper mapper)
+        public DoctorService(IDoctorRepository doctorRepository,IMapper mapper,
+            IGenericRepository<Clinic> clinicRepo)
         {
             _doctorRepository = doctorRepository;
             _mapper = mapper;
+            _clinicRepo = clinicRepo;
         }
 
         public async Task<DoctorDTO> CreateAsync(CreateDoctorDTO dto, CancellationToken ct = default)
         {
+
+            var IsClinicExist = await _clinicRepo.AnyAsync(c => c.Id == dto.ClinicId,ct);
+
+            if (!IsClinicExist) 
+                throw new ConflictException($"this clinic Id -> {dto.ClinicId} is Not Exist!!!");
             
             if (await _doctorRepository.AnyAsync(d => d.Phone == dto.Phone))
                 throw new ConflictException($"Duplication in phone Number {dto.Phone} is Not Allowed");
@@ -49,6 +57,10 @@ namespace ClinicManagment.Services.Classes
             var doctor = await _doctorRepository.GetDetailsByIdAsync(id, ct);
 
             if (doctor is null) return false;
+
+            var IsClinicExist = await _clinicRepo.AnyAsync(c => c.Id == dto.ClinicId, ct);
+            if (!IsClinicExist)
+                throw new ConflictException($"this clinic Id -> {dto.ClinicId} is Not Exist!!!");
 
             if (await _doctorRepository.AnyAsync(d => d.Phone == dto.Phone && d.Id != doctor.Id))
                 throw new ConflictException($"Duplication in phone Number {dto.Phone} is Not Allowed");
